@@ -410,6 +410,28 @@ h2.section {
 .note { color: var(--soft); font-size: 15px; margin: 10px 4px; line-height: 1.4; }
 .warn { background: #fff3d6; border-radius: 14px; padding: 12px 14px; margin: 12px 0; font-size: 15px; line-height: 1.4; }
 
+/* ---------- Lock screen ---------- */
+.lock { text-align: center; max-width: 340px; margin: 20px auto 0; }
+.lock-icon { font-size: 64px; }
+.lock-title { font-size: 26px; font-weight: 800; margin: 6px 0 18px; }
+.lock-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 26px; }
+.lock-dots span {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 3px solid var(--purple);
+}
+.lock-dots span.on { background: var(--purple); }
+.lock-dots.shake { animation: shake .4s; }
+.lock-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.lock-key {
+  height: 72px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  font-size: 30px; font-weight: 800;
+}
+.lock-key:active { transform: translateY(4px); }
+.lock-key.blank { visibility: hidden; }
+
 /* ---------- Confetti & animations ---------- */
 .confetti {
   position: fixed;

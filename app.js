@@ -583,7 +583,51 @@
     screenEl.append(el('p', 'note', 'Progress is saved on this device only. Each player has their own settings.'));
   }
 
-  go(renderHome);
+  // ---------- passcode lock ----------
+  // Simple lock to keep casual visitors out. Not real security: the code is visible in this file.
+  const PASSCODE = '123456';
+  const UNLOCK_KEY = 'panda-chinese-unlocked';
+
+  function isUnlocked() {
+    try { return localStorage.getItem(UNLOCK_KEY) === PASSCODE; } catch (e) { return false; }
+  }
+  function showLock() {
+    setHeader({ title: '🐼 Panda Chinese', stars: false });
+    const box = el('div', 'lock');
+    box.innerHTML = '<div class="lock-icon">🔒</div><div class="lock-title">Enter code</div>';
+    const dots = el('div', 'lock-dots');
+    const pad = el('div', 'lock-pad');
+    box.append(dots, pad);
+    screenEl.append(box);
+
+    let entry = '';
+    const draw = () => {
+      dots.innerHTML = '';
+      for (let i = 0; i < PASSCODE.length; i++) dots.append(el('span', i < entry.length ? 'on' : ''));
+    };
+    const press = (k) => {
+      if (k === '⌫') entry = entry.slice(0, -1);
+      else if (entry.length < PASSCODE.length) entry += k;
+      draw();
+      if (entry.length === PASSCODE.length) {
+        if (entry === PASSCODE) {
+          try { localStorage.setItem(UNLOCK_KEY, PASSCODE); } catch (e) { /* ignore */ }
+          setTimeout(() => go(renderHome), 150);
+        } else {
+          dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+          setTimeout(() => { entry = ''; draw(); }, 400);
+        }
+      }
+    };
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach((k) => {
+      const b = el('button', 'lock-key' + (k ? '' : ' blank'), k);
+      if (k) b.onclick = () => press(k);
+      pad.append(b);
+    });
+    draw();
+  }
+
+  go(isUnlocked() ? renderHome : showLock);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
